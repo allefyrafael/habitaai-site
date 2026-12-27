@@ -59,9 +59,11 @@
     <div class="navbar-area">
       <!-- Finlogix Widget BEGIN-->
       <div class="finlogix-container"></div>
-      <script type="text/javascript" src="https://widget.finlogix.com/Widget.js"></script>
       <script type="text/javascript">
-        Widget.init({
+        const finlogix = document.createElement("script");
+        finlogix.src = "https://widget.finlogix.com/Widget.js";
+        finlogix.async = true;
+        finlogix.onload = () => Widget.init({
           widgetId: "720e589b-b9f1-40f8-904d-79ecc0ff2d18",
           type: "StripBar",
           language: "en",
@@ -109,6 +111,7 @@
           ],
           isAdaptive: true
         });
+        document.currentScript.after(finlogix);
       </script>
       <!-- Finlogix Widget END-->
       <div class="container">
@@ -364,7 +367,7 @@ Acompanhe aqui o mercado financeiro com precisão
   <script src="./assets/js/scrolling-nav.js"></script>
   <script src="./assets/js/wow.min.js"></script>
   <script src="./assets/js/particles.min.js"></script>
-  <script src="./assets/js/main.js"></script>
+  <script src="./assets/js/main.js?v=dom-ready"></script>
   <script>
     // Get the modals
     var loginModal = document.getElementById('myModal');

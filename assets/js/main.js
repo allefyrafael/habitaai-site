@@ -1,9 +1,8 @@
 $(function () {
   "use strict";
 
-  $(window).on("load", function (event) {
-    $(".preloader").delay(500).fadeOut(500);
-  });
+  // A navegação já está disponível, mesmo se os widgets ainda estiverem carregando.
+  $(".preloader").hide();
 
   $(window).on("scroll", function (event) {
     var scroll = $(window).scrollTop();

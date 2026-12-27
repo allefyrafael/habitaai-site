@@ -88,19 +88,11 @@ function showLoading() {
 // Carregar lista de localizações ao iniciar página
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🟢 DOMContentLoaded - Iniciando carregamento de localizações');
+  // Deixa o formulário disponível enquanto chegam as localizações.
+  document.querySelector('.preloader')?.remove();
+  document.getElementById('btn-predict').disabled = true;
   loadLocations();
 });
-
-// Remover preloader quando tudo carregar
-function hidePreloader() {
-  const preloader = document.querySelector('.preloader');
-  if (preloader) {
-    preloader.classList.add('hidden');
-    setTimeout(() => {
-      preloader.style.display = 'none';
-    }, 400);
-  }
-}
 
 async function loadLocations() {
   try {
@@ -121,8 +113,7 @@ async function loadLocations() {
       console.log('✅ Dropdown preenchido com sucesso');
       showToast(`✓ ${data.locations.length} localizações carregadas`, 'success', 2000);
       
-      // REMOVER PRELOADER QUANDO TUDO ESTÁ PRONTO
-      hidePreloader();
+      document.getElementById('btn-predict').disabled = false;
     }
   } catch (error) {
     console.error('❌ Erro ao carregar localizações:', error.name, error.message);
@@ -130,9 +121,6 @@ async function loadLocations() {
     
     locationSelect.innerHTML = '<option value="">Erro ao carregar o modelo</option>';
     showToast('❌ Não foi possível carregar o modelo. Recarregue a página.', 'error', 5000);
-
-    // REMOVER PRELOADER MESMO COM ERRO
-    hidePreloader();
   }
 }
 
