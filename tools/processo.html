@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html class="no-js" lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <title>Processo ML - Habita AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      /* ── SCROLLBAR PERSONALIZADA ── */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #0f0f1e; }
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #f76b45, #ff8c42);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: #f76b45; }
+      * { scrollbar-width: thin; scrollbar-color: #f76b45 #0f0f1e; }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        color: #ecf0f1;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        min-height: 100vh;
+      }
+
+      /* ── NAVBAR CORRIGIDA ── */
+      .navbar-area {
+        position: sticky;
+        top: 0;
+        z-index: 9999;
+        background: rgba(15, 15, 30, 0.97);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(247, 107, 69, 0.2);
+      }
+
+      .navbar-inner-wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+      }
+
+      .div-imagem .imagem {
+        height: 42px;
+        width: auto;
+        display: block;
+      }
+
+      .logo-fallback {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #f76b45;
+      }
+
+      .navbar-links {
+        display: flex;
+        gap: 4px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .navbar-links li a {
+        color: #aaa;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        padding: 7px 16px;
+        border-radius: 6px;
+        transition: all 0.2s;
+        display: block;
+      }
+
+      .navbar-links li a:hover {
+        color: #ecf0f1;
+        background: rgba(247, 107, 69, 0.1);
+      }
+
+      .navbar-links li.active a {
+        color: #f76b45;
+        background: rgba(247, 107, 69, 0.12);
+      }
+
+      /* ── MAIN CONTENT ── */
+      .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 24px 80px;
+      }
+
+      /* ── HERO ── */
+      .hero {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+
+      .hero h1 {
+        color: #f76b45;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        font-weight: 800;
+        margin: 0 0 12px;
+      }
+
+      .hero p {
+        color: #999;
+        font-size: 1.05em;
+        margin: 0;
+      }
+
+      /* ── TABS NAV ── */
+      .nav-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 36px;
+        flex-wrap: wrap;
+      }
+
+      .tab-btn {
+        padding: 10px 22px;
+        border: 2px solid #f76b45;
+        background: transparent;
+        color: #f76b45;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.88rem;
+        font-family: inherit;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(135deg, #f76b45, #ff8c42);
+        color: white;
+        box-shadow: 0 4px 18px rgba(247, 107, 69, 0.35);
+      }
+
+      .tab-btn:hover:not(.active) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(247, 107, 69, 0.2);
+        background: rgba(247, 107, 69, 0.08);
+      }
+
+      /* ── TAB PANELS ── */
+      .tab-content { display: none; animation: fadeIn 0.4s ease; }
+      .tab-content.active { display: block; }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ── SECTION TITLE ── */
+      .section-title {
+        color: #f76b45;
+        font-size: 1.7em;
+        font-weight: 800;
+        border-bottom: 2px solid #f76b45;
+        padding-bottom: 12px;
+        margin: 0 0 24px;
+      }
+
+      /* ── STEP CARD ── */
+      .step-card {
+        background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
+        border-left: 4px solid #f76b45;
+        padding: 22px 24px;
+        margin: 14px 0;
+        border-radius: 10px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .step-card:hover {
+        transform: translateX(6px);
+        box-shadow: 4px 0 20px rgba(247, 107, 69, 0.1);
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .step-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f76b45;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+
+      .step-title {
+        color: #f76b45;
+        font-size: 1.1em;
+        font-weight: 700;
+        margin: 0 0 12px;
+      }
+
+      .step-header .step-title { margin: 0; }
+
+      .step-card p {
+        color: #d0d0e0;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        margin: 6px 0;
+      }
+
+      .step-card p strong { color: #ff9a6c; }
+
+      .step-card ul {
+        margin: 8px 0 8px 22px;
+        color: #d0d0e0;
+        font-size: 0.92rem;
+        line-height: 2;
+      }
+
+      /* ── CODE BLOCK ── */
+      .code-block {
+        background: #0a0a18;
+        border: 1px solid rgba(247, 107, 69, 0.3);
+        padding: 16px 18px;
+        border-radius: 7px;
+        overflow-x: auto;
+        margin: 14px 0 4px;
+        font-family: 'Courier New', 'Consolas', monospace;
+        font-size: 0.82rem;
+        color: #1abc9c;
+        line-height: 1.7;
+        white-space: pre;
+      }
+
+      /* ── METRICS ── */
+      .metrics-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0 32px;
+      }
+
+      .metric {
+        background: linear-gradient(135deg, #f76b45, #ff8c42);
+        padding: 16px 28px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 4px 16px rgba(247, 107, 69, 0.3);
+      }
+
+      /* ── FOLD TABLE ── */
+      .fold-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 0.9rem;
+      }
+
+      .fold-table th {
+        color: #f76b45;
+        font-weight: 700;
+        padding: 10px 16px;
+        text-align: left;
+        border-bottom: 1px solid rgba(247, 107, 69, 0.3);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .fold-table td {
+        padding: 11px 16px;
+        color: #d0d0e0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+      }
+
+      .fold-table tr:last-child td {
+        border-bottom: none;
+        color: #f76b45;
+        font-weight: 700;
+      }
+
+      .score-bar-wrap { display: flex; align-items: center; gap: 10px; }
+      .score-bar {
+        flex: 1; height: 7px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 4px; overflow: hidden;
+      }
+      .score-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f76b45, #ff8c42);
+        border-radius: 4px;
+      }
+
+      /* ── TAG ── */
+      .tag {
+        display: inline-block;
+        background: rgba(26,188,156,0.12);
+        border: 1px solid rgba(26,188,156,0.3);
+        color: #1abc9c;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 4px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+
+      /* ── CHIP LIST ── */
+      .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .chip {
+        background: rgba(247, 107, 69, 0.08);
+        border: 1px solid rgba(247, 107, 69, 0.25);
+        color: #ecf0f1;
+        font-size: 0.82rem;
+        padding: 5px 14px;
+        border-radius: 100px;
+      }
+
+      /* ── STAT GRID ── */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        margin-top: 60px;
+        padding: 32px 24px;
+        text-align: center;
+        color: #777;
+        border-top: 1px solid rgba(247, 107, 69, 0.25);
+        font-size: 0.88rem;
+        line-height: 1.9;
+      }
+
+      footer strong { color: #ecf0f1; }
+      footer a { color: #f76b45; text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+
+      @media (max-width: 600px) {
+        .tab-btn { font-size: 0.78rem; padding: 8px 14px; }
+        .hero h1 { font-size: 1.6rem; }
+        .metrics-row { flex-direction: column; }
+        .navbar-links { display: none; }
+      }
+    </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <div class="navbar-area">
+    <div class="navbar-inner-wrap">
+      <div class="div-imagem">
+        <img class="imagem"
+             src="../assets/images/Habita_AI_-_Logo-removebg-preview.png"
+             alt="Habita AI"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <span class="logo-fallback" style="display:none">🏠 Habita AI</span>
+      </div>
+      <ul class="navbar-links">
+        <li><a href="../index.html">Home 🏡</a></li>
+        <li><a href="../trends.html">Mercado 📈</a></li>
+        <li><a href="./sip.html">Ferramentas 🔧</a></li>
+        <li class="active"><a href="./processo.html">Processo ML 🤖</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <div class="main-content">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>🤖 Processo de Machine Learning</h1>
+      <p>Entenda como nossa IA prevê preços de imóveis</p>
+    </div>
+
+    <!-- ABAS -->
+    <div class="nav-container">
+      <button class="tab-btn active" onclick="showTab('visao-geral', this)">📋 Visão Geral</button>
+      <button class="tab-btn" onclick="showTab('pipeline', this)">🔄 Pipeline ML</button>
+      <button class="tab-btn" onclick="showTab('tecnicas', this)">⚙️ Técnicas Usadas</button>
+      <button class="tab-btn" onclick="showTab('metricas', this)">📊 Métricas</button>
+      <button class="tab-btn" onclick="showTab('dataset', this)">📁 Dataset</button>
+    </div>
+
+    <!-- TAB 1: Visão Geral -->
+    <div id="visao-geral" class="tab-content active">
+      <div class="section-title">📋 Visão Geral do Projeto</div>
+
+      <p style="font-size:1.05em; line-height:1.85; margin-bottom:8px;">
+        O <strong style="color:#ecf0f1">Habita AI</strong> é uma plataforma de machine learning que prevê preços de imóveis com base em características como:
+      </p>
+      <ul style="font-size:1em; line-height:2.1; color:#d0d0e0; margin: 8px 0 20px 22px;">
+        <li><strong style="color:#ff9a6c">Área do imóvel</strong> (m²)</li>
+        <li><strong style="color:#ff9a6c">Número de quartos</strong> (BHK)</li>
+        <li><strong style="color:#ff9a6c">Número de banheiros</strong></li>
+        <li><strong style="color:#ff9a6c">Localização</strong> (bairro/região)</li>
+      </ul>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">1</div>
+          <div class="step-title">Objetivo</div>
+        </div>
+        <p>Treinar um modelo de machine learning capaz de estimar o preço de um imóvel com base em suas características, utilizando dados históricos de Bangalore, Índia.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">2</div>
+          <div class="step-title">Abordagem</div>
+        </div>
+        <p>Utilizamos <strong>Regressão Linear</strong> (scikit-learn) para criar um modelo que estabeleça relações lineares entre as features e o preço final do imóvel.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">3</div>
+          <div class="step-title">Resultado</div>
+        </div>
+        <p>O modelo alcançou aproximadamente <strong>82% de acurácia</strong> em validação cruzada 5-fold, permitindo previsões confiáveis de preços imobiliários.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: Pipeline -->
+    <div id="pipeline" class="tab-content">
+      <div class="section-title">🔄 Pipeline de Machine Learning</div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">1</div><div class="step-title">📥 Carregamento de Dados</div></div>
+        <p><strong>Arquivo:</strong> bengaluru_house_prices.csv</p>
+        <p><strong>Quantidade:</strong> ~13.000 registros de imóveis</p>
+        <p><strong>Período:</strong> Dados históricos de Bangalore (2017–2019)</p>
+        <p><strong>Colunas:</strong> area, price, bhk, bath, balcony, location</p>
+        <div class="code-block">import pandas as pd
+df = pd.read_csv('bengaluru_house_prices.csv')
+df.shape  # (13.320, 8)</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">2</div><div class="step-title">🧹 Limpeza de Dados</div></div>
+        <p><strong>Remoção de NaN:</strong> Excluímos registros com dados incompletos</p>
+        <p><strong>Tratamento de tipos:</strong> Conversão para tipos apropriados (int, float)</p>
+        <p><strong>Análise inicial:</strong> Estatísticas descritivas e distribuições</p>
+        <div class="code-block">df.isnull().sum()  # Verificar NaN
+df.drop(df[df.isnull().any(axis=1)].index, inplace=True)
+df.info()  # Tipos de dados</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">3</div><div class="step-title">🔍 Análise Exploratória (EDA)</div></div>
+        <p><strong>Distribuições:</strong> Histogramas, box plots, scatter plots</p>
+        <p><strong>Correlações:</strong> Relações entre features e preço</p>
+        <p><strong>Outliers iniciais:</strong> Identificação de anomalias nos dados</p>
+        <p><strong>Padrões:</strong> Insights sobre o mercado imobiliário</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">4</div><div class="step-title">🏗️ Engenharia de Features</div></div>
+        <p><strong>price_per_sqft:</strong> Criar feature de preço por metro quadrado</p>
+        <p><strong>Normalização de BHK:</strong> Categorizar tipos de imóveis</p>
+        <p><strong>Conversão de unidades:</strong> Área em sqft, preço em Crores</p>
+        <div class="code-block">df['price_per_sqft'] = df['price'] * 100000 / df['area']</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">5</div><div class="step-title">⚠️ Remoção de Outliers</div></div>
+        <p><strong>Técnica 1 — Por localização:</strong> Remover valores muito discrepantes por bairro</p>
+        <p><strong>Técnica 2 — Desvio padrão:</strong> Excluir dados fora de 3σ</p>
+        <p><strong>Técnica 3 — IQR:</strong> Remover valores em quartis extremos</p>
+        <p><strong>Resultado:</strong> Dataset reduzido, porém mais consistente</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">6</div><div class="step-title">🔢 Redução de Dimensionalidade</div></div>
+        <p><strong>Locations raras:</strong> Agrupar localizações com poucos registros em "other"</p>
+        <p><strong>One-Hot Encoding:</strong> Converter locations categóricas em 245 features binárias</p>
+        <div class="code-block">X = pd.get_dummies(df[['area_sqft', 'bath', 'bhk', 'location']])
+# Resultado: 248 features (3 numéricas + 245 binárias)</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">7</div><div class="step-title">✂️ Train-Test Split</div></div>
+        <p><strong>Proporção:</strong> 80% treinamento / 20% teste</p>
+        <p><strong>Objetivo:</strong> Avaliar performance em dados não vistos</p>
+        <p><strong>Random state:</strong> Reprodutibilidade dos resultados</p>
+        <div class="code-block">from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">8</div><div class="step-title">🔍 GridSearchCV — Ajuste de Hiperparâmetros</div></div>
+        <p><strong>Algoritmos testados:</strong></p>
+        <ul>
+          <li>Linear Regression <span class="tag">✅ Melhor</span></li>
+          <li>Lasso Regression</li>
+          <li>Ridge Regression</li>
+        </ul>
+        <p><strong>Validação cruzada:</strong> 5-fold | <strong>Métrica:</strong> R² score</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header"><div class="step-number">9</div><div class="step-title">💾 Serialização do Modelo</div></div>
+        <p><strong>Formato:</strong> Pickle (Python object serialization)</p>
+        <p><strong>Arquivo:</strong> banglore_home_prices_model.pickle</p>
+        <p><strong>Configuração:</strong> columns.json com lista de features</p>
+        <div class="code-block">import pickle
+with open('model.pickle', 'wb') as f:
+    pickle.dump(model, f)
+print("Modelo salvo com sucesso!")</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Técnicas -->
+    <div id="tecnicas" class="tab-content">
+      <div class="section-title">⚙️ Técnicas de Machine Learning</div>
+
+      <div class="step-card">
+        <div class="step-title">Regressão Linear</div>
+        <p><strong>Definição:</strong> Modelo que estabelece relação linear entre features e target</p>
+        <p><strong>Equação:</strong> y = β₀ + β₁x₁ + β₂x₂ + … + βₙxₙ</p>
+        <p><strong>Por que usar:</strong> Simples, interpretável, rápido e eficaz</p>
+        <p><strong>Quando usar:</strong> Relações lineares, dados tabulares estruturados</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">One-Hot Encoding</div>
+        <p><strong>Objetivo:</strong> Converter variáveis categóricas (location) para numéricas</p>
+        <p><strong>Processo:</strong> Criar coluna binária (0 ou 1) para cada categoria</p>
+        <div class="code-block"># Antes
+location = "Bangalore"
+
+# Depois (one-hot)
+Bangalore = 1, Mumbai = 0, Delhi = 0</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">GridSearchCV</div>
+        <p><strong>Objetivo:</strong> Encontrar melhores hiperparâmetros automaticamente</p>
+        <p><strong>Como funciona:</strong> Testa todas as combinações de parâmetros</p>
+        <p><strong>Validação cruzada:</strong> Garante escolhas robustas e generalizáveis</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">K-Fold Cross Validation</div>
+        <p><strong>Definição:</strong> Dividir dados em K partes, treinar/testar K vezes</p>
+        <p><strong>Vantagem:</strong> Melhor uso dos dados, reduz variância de performance</p>
+        <p><strong>K utilizado:</strong> 5 folds | <strong>Score final:</strong> Média das 5 rodadas</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Feature Scaling</div>
+        <p><strong>Técnica:</strong> Normalizar ou padronizar features</p>
+        <p><strong>Motivo:</strong> Algoritmos sensíveis a escala funcionam melhor normalizados</p>
+        <p><strong>Métodos:</strong> StandardScaler, MinMaxScaler</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: Métricas -->
+    <div id="metricas" class="tab-content">
+      <div class="section-title">📊 Métricas de Performance</div>
+
+      <div class="metrics-row">
+        <div class="metric">R² Score: 82%</div>
+        <div class="metric">MAE: ~45 Lakhs</div>
+        <div class="metric">RMSE: ~67 Lakhs</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">R² Score — Coeficiente de Determinação</div>
+        <p><strong>Definição:</strong> Proporção da variância explicada pelo modelo</p>
+        <p><strong>Fórmula:</strong> R² = 1 − (SS_res / SS_tot)</p>
+        <p><strong>Interpretação:</strong> 82% — o modelo explica 82% da variação de preços</p>
+        <p><strong>Faixa:</strong> 0 a 1 (quanto mais próximo de 1, melhor)</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">MAE — Mean Absolute Error</div>
+        <p><strong>Definição:</strong> Média dos erros absolutos entre previsão e real</p>
+        <p><strong>Fórmula:</strong> MAE = (1/n) × Σ|y_real − y_pred|</p>
+        <p><strong>Interpretação:</strong> Em média, as previsões erram por ~45 Lakhs</p>
+        <p><strong>Vantagem:</strong> Unidade interpretável e fácil de entender</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">RMSE — Root Mean Square Error</div>
+        <p><strong>Definição:</strong> Raiz quadrada do erro quadrático médio</p>
+        <p><strong>Fórmula:</strong> RMSE = √[(1/n) × Σ(y_real − y_pred)²]</p>
+        <p><strong>Interpretação:</strong> Penaliza erros grandes mais que o MAE (~67 Lakhs)</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Validação Cruzada — 5-Fold</div>
+        <table class="fold-table">
+          <thead>
+            <tr>
+              <th>Fold</th>
+              <th>R² Score</th>
+              <th style="width:55%">Desempenho</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Fold 1</td><td>0.81</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:81%"></div></div><span style="color:#f76b45;font-size:.8rem">81%</span></div></td></tr>
+            <tr><td>Fold 2</td><td>0.83</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:83%"></div></div><span style="color:#f76b45;font-size:.8rem">83%</span></div></td></tr>
+            <tr><td>Fold 3</td><td>0.82</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:82%"></div></div><span style="color:#f76b45;font-size:.8rem">82%</span></div></td></tr>
+            <tr><td>Fold 4</td><td>0.81</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:81%"></div></div><span style="color:#f76b45;font-size:.8rem">81%</span></div></td></tr>
+            <tr><td>Fold 5</td><td>0.82</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:82%"></div></div><span style="color:#f76b45;font-size:.8rem">82%</span></div></td></tr>
+            <tr><td>Média</td><td>0.818 ± 0.008</td><td><span style="color:#1abc9c;font-size:.82rem">✅ Consistente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: Dataset -->
+    <div id="dataset" class="tab-content">
+      <div class="section-title">📁 Informações do Dataset</div>
+
+      <div class="step-card">
+        <div class="step-title">Fonte e Origem</div>
+        <p><strong>Fonte:</strong> Kaggle — Bangalore House Prices</p>
+        <p><strong>Localização:</strong> Bangalore, Índia</p>
+        <p><strong>Período:</strong> Dados históricos de 2017–2019</p>
+        <p><strong>Universo:</strong> ~13.320 propriedades após limpeza</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Colunas e Features</div>
+        <div class="stat-grid">
+          <p><strong>price</strong> — Preço em Crores INR</p>
+          <p><strong>area_sqft</strong> — Área em pés quadrados</p>
+          <p><strong>bhk</strong> — Número de quartos</p>
+          <p><strong>bath</strong> — Número de banheiros</p>
+          <p><strong>balcony</strong> — Número de varandas</p>
+          <p><strong>location</strong> — Bairro (245+ valores únicos)</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Estatísticas Descritivas</div>
+        <div class="code-block">Preço (Crores):
+  Mín: 0.1  | Máx: 100  | Média: 1.25 | Mediana: 0.75
+
+Área (sqft):
+  Mín: 300  | Máx: 10.000 | Média: 1.500 | Mediana: 1.200
+
+BHK:
+  1 bhk: 22% | 2 bhk: 45% | 3 bhk: 25% | 4+ bhk: 8%
+
+Banheiros:
+  Min: 1 | Máx: 8 | Média: 1.8</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Localizações Principais</div>
+        <p style="color:#999; font-size:.88rem">245+ bairros únicos em Bangalore, incluindo:</p>
+        <div class="chip-list">
+          <span class="chip">Electronic City</span>
+          <span class="chip">Rajaji Nagar</span>
+          <span class="chip">Koramangala</span>
+          <span class="chip">Whitefield</span>
+          <span class="chip">Hebbal</span>
+          <span class="chip">Bannerghatta</span>
+          <span class="chip">BTM Layout</span>
+          <span class="chip">JP Nagar</span>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Desafios dos Dados</div>
+        <p>📊 <strong>Distribuições enviesadas</strong> — Preços não uniformemente distribuídos</p>
+        <p>🏘️ <strong>Desequilíbrio de localidades</strong> — Alguns bairros têm muito mais registros</p>
+        <p>⚠️ <strong>Outliers significativos</strong> — Imóveis muito caros ou muito baratos</p>
+        <p>🇮🇳 <strong>Contexto indiano</strong> — Preços e medidas no padrão indiano (Crores, sqft)</p>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <!-- FOOTER -->
+  <footer>
+    <p>
+      <strong>Habita AI</strong> | Desenvolvido por <strong>Allefy Rafael</strong> &nbsp;|&nbsp;
+      <a href="https://github.com/allefyrafael" target="_blank">GitHub</a> &nbsp;|&nbsp;
+      <a href="mailto:allefy.data@gmail.com">Email</a>
+    </p>
+    <p style="margin-top:4px; font-size:.82rem;">
+      Modelo treinado em: Bangalore, Índia &nbsp;·&nbsp; Score: ~82% &nbsp;·&nbsp; Backend: Flask + Scikit-learn
+    </p>
+  </footer>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+
+</body>
+</html>

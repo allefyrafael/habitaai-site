@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html class="no-js" lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Ferramentas - Habita AI</title>
+  <meta name="description" content="" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="shortcut icon" href="../assets/images/favicon.ico" type="image/png" />
+  <link rel="stylesheet" href="../assets/css/animate.css" />
+  <link rel="stylesheet" href="../assets/css/magnific-popup.css" />
+  <link rel="stylesheet" href="../assets/css/slick.css" />
+  <link rel="stylesheet" href="../assets/css/LineIcons.css" />
+  <link rel="stylesheet" href="../assets/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="../assets/css/default.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/popup.css" />
+  <link rel="stylesheet" type="text/css" href="sipcalculatorCss.css?v=20261130-mobile">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #0a0a16; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#f76b45,#ff8c42); border-radius: 4px; }
+    * { scrollbar-width: thin; scrollbar-color: #f76b45 #0a0a16; }
+
+    /* ── PROGRESS BAR ── */
+    #progressBar {
+      position: fixed; top: 0; left: 0;
+      width: 0%; height: 3px;
+      background: linear-gradient(90deg, #f76b45, #ff8c42, #ffb347);
+      z-index: 99999;
+      box-shadow: 0 0 12px rgba(247,107,69,0.7);
+      transition: width 0.1s linear;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; top: 24px; right: 24px;
+      background: #1abc9c; color: white;
+      padding: 14px 22px; border-radius: 10px;
+      border-left: 4px solid #0fa884;
+      display: none; z-index: 10000;
+      box-shadow: 0 8px 24px rgba(26,188,156,0.35);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600; font-size: .9rem;
+      animation: slideInRight .35s cubic-bezier(.22,.61,.36,1);
+    }
+
+    @keyframes slideInRight {
+      from { opacity:0; transform:translateX(30px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    /* ── RESET BODY ── */
+    body {
+      background: #0a0a16 !important;
+      font-family: 'Outfit', sans-serif !important;
+      color: #e8e8f0 !important;
+      overflow-x: hidden;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .calc-section {
+      min-height: 100vh;
+      padding: 100px 0 80px;
+      position: relative;
+    }
+
+    /* Ambient glow */
+    .calc-section::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 40% at 20% 20%, rgba(247,107,69,.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 80% 80%, rgba(26,188,156,.04) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .calc-wrap {
+      position: relative; z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── HERO HEADER ── */
+    .calc-hero {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .calc-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(247,107,69,.1);
+      border: 1px solid rgba(247,107,69,.3);
+      color: #f76b45;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .calc-hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800; line-height: 1.15;
+      color: #fff; margin: 0 0 16px;
+      letter-spacing: -.02em;
+    }
+
+    .calc-hero h1 span { color: #f76b45; }
+
+    .calc-hero p {
+      color: #7a7a9a; font-size: 1rem;
+      line-height: 1.75; max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ── */
+    .calc-card {
+      background: linear-gradient(145deg, #13132a 0%, #1a1a2e 100%);
+      border: 1px solid rgba(247,107,69,.18);
+      border-radius: 20px;
+      padding: 44px 48px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.03),
+        0 24px 80px rgba(0,0,0,.5),
+        0 0 60px rgba(247,107,69,.04);
+      position: relative; overflow: hidden;
+    }
+
+    /* corner accent */
+    .calc-card::before {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle at top right, rgba(247,107,69,.08), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── GRID ── */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .calc-field { display: flex; flex-direction: column; gap: 10px; }
+
+    .calc-field label {
+      font-size: .8rem; font-weight: 600;
+      color: #9090b0; letter-spacing: .04em;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .calc-field label .lbl-icon {
+      width: 28px; height: 28px;
+      background: rgba(247,107,69,.12);
+      border: 1px solid rgba(247,107,69,.2);
+      border-radius: 7px;
+      display: grid; place-items: center;
+      font-size: .85rem;
+    }
+
+    /* INPUT */
+    .calc-input {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #e8e8f0;
+      font-family: 'DM Mono', monospace;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s, background .25s;
+      -moz-appearance: textfield;
+    }
+
+    .calc-input::-webkit-outer-spin-button,
+    .calc-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .calc-input::placeholder { color: #444460; }
+
+    .calc-input:focus {
+      border-color: rgba(247,107,69,.6);
+      background: rgba(247,107,69,.04);
+      box-shadow: 0 0 0 3px rgba(247,107,69,.1);
+    }
+
+    /* SELECT */
+    .calc-select {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #e8e8f0;
+      font-family: 'Outfit', sans-serif;
+      font-size: .92rem;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f76b45' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+      transition: border-color .25s, box-shadow .25s, background-color .25s;
+    }
+
+    .calc-select option {
+      background: #1a1a2e;
+      color: #e8e8f0;
+    }
+
+    .calc-select:focus {
+      border-color: rgba(247,107,69,.6);
+      background-color: rgba(247,107,69,.04);
+      box-shadow: 0 0 0 3px rgba(247,107,69,.1);
+    }
+
+    /* ── DIVIDER ── */
+    .calc-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(247,107,69,.2), transparent);
+      margin: 8px 0 28px;
+    }
+
+    /* ── SUBMIT BTN ── */
+    .calc-btn-wrap { display: flex; justify-content: center; }
+
+    .calc-btn {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #f76b45, #ff8c42);
+      border: none; border-radius: 14px;
+      padding: 16px 52px;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 28px rgba(247,107,69,.4);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .calc-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      border-radius: inherit;
+    }
+
+    .calc-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(247,107,69,.5);
+    }
+
+    .calc-btn:active { transform: translateY(0); }
+
+    .calc-btn.loading .btn-text { opacity: 0; }
+    .calc-btn.loading .btn-spinner { display: flex !important; }
+
+    .btn-spinner {
+      display: none !important;
+      position: absolute; inset: 0;
+      align-items: center; justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-spinner span {
+      width: 7px; height: 7px;
+      background: #fff; border-radius: 50%;
+      animation: dotBounce .6s ease-in-out infinite;
+    }
+    .btn-spinner span:nth-child(2) { animation-delay: .1s; }
+    .btn-spinner span:nth-child(3) { animation-delay: .2s; }
+
+    @keyframes dotBounce {
+      0%,80%,100% { transform: scale(.5); opacity:.5; }
+      40%          { transform: scale(1);  opacity:1;  }
+    }
+
+    /* ── RESULT PANEL ── */
+    #response { margin-top: 36px; }
+
+    .result-panel {
+      background: rgba(26,188,156,.06);
+      border: 1px solid rgba(26,188,156,.25);
+      border-radius: 16px;
+      padding: 32px 36px;
+      animation: revealUp .5s cubic-bezier(.22,.61,.36,1);
+      position: relative; overflow: hidden;
+    }
+
+    .result-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, #1abc9c, #2ecc71);
+    }
+
+    @keyframes revealUp {
+      from { opacity:0; transform: translateY(16px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: .75rem; font-weight: 700;
+      color: #1abc9c; letter-spacing: .1em;
+      text-transform: uppercase; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .result-label::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: #1abc9c; border-radius: 50%;
+      box-shadow: 0 0 8px #1abc9c;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:.3; }
+    }
+
+    .result-price {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 500; color: #fff;
+      letter-spacing: -.02em;
+      margin-bottom: 6px;
+    }
+
+    .result-price span { color: #1abc9c; }
+
+    .result-sub {
+      font-size: .82rem; color: #6a6a8a;
+      line-height: 1.7;
+    }
+
+    .result-meta {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 20px;
+    }
+
+    .result-tag {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: .78rem; color: #9090b0;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ERROR */
+    .result-error {
+      background: rgba(247,107,69,.07);
+      border: 1px solid rgba(247,107,69,.25);
+      border-radius: 16px;
+      padding: 24px 28px;
+      animation: revealUp .4s ease;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+
+    .result-error .err-icon {
+      font-size: 1.4rem; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .result-error p { margin: 0; color: #ff9a6c; font-size: .9rem; line-height: 1.6; }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: rgba(247,107,69,.06);
+      border-left: 3px solid #f76b45;
+      border-radius: 0 10px 10px 0;
+      color: #9090b0; font-size: .88rem; line-height: 1.7;
+    }
+
+    .info-box a { color: #ff8c42; text-decoration: none; transition: color .2s; }
+    .info-box a:hover { color: #f76b45; }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: flex; gap: 1px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px; overflow: hidden;
+      margin-bottom: 36px;
+    }
+
+    .stat-item {
+      flex: 1; padding: 18px 16px;
+      text-align: center;
+      background: rgba(255,255,255,.02);
+      transition: background .2s;
+    }
+
+    .stat-item:hover { background: rgba(247,107,69,.05); }
+
+    .stat-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.25rem; font-weight: 500;
+      color: #f76b45; display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-lbl {
+      font-size: .72rem; color: #5a5a7a;
+      font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .calc-card { padding: 28px 22px; }
+      .calc-grid { grid-template-columns: 1fr; gap: 18px; }
+      .stats-row { flex-direction: column; }
+      .stat-item { padding: 14px; }
+      .calc-section { padding: 80px 0 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+<div id="toast"></div>
+
+<script>
+  window.onscroll = function () {
+    var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var scrolled = (winScroll / height) * 100;
+    document.getElementById("progressBar").style.width = scrolled + "%";
+  };
+</script>
+
+<!-- PRELOADER (original) -->
+<div class="preloader">
+  <div class="loader">
+    <div class="ytp-spinner">
+      <div class="ytp-spinner-container">
+        <div class="ytp-spinner-rotator">
+          <div class="ytp-spinner-left"><div class="ytp-spinner-circle"></div></div>
+          <div class="ytp-spinner-right"><div class="ytp-spinner-circle"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER / NAVBAR (original inalterado) -->
+<header class="header-area">
+  <div class="navbar-area">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <nav class="navbar navbar-expand-lg">
+            <button class="navbar-toggler" type="button" data-toggle="collapse"
+              data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+              aria-expanded="false" aria-label="Toggle navigation">
+              <span class="toggler-icon"></span>
+              <span class="toggler-icon"></span>
+              <span class="toggler-icon"></span>
+            </button>
+            <div class="div-imagem">
+              <img class="imagem" src="../assets/images/Habita_AI_-_Logo-removebg-preview.png" alt="">
+            </div>
+            <div class="collapse navbar-collapse sub-menu-bar" id="navbarSupportedContent">
+              <div>
+                <img class="imagem-pequena" src="../assets/images/Habita_AI_-_Logo-removebg-preview.png" alt="">
+              </div>
+              <ul id="nav" class="navbar-nav ml-auto">
+                <li class="nav-item"><a class="page-scroll" href="../index.html">Home 🏡</a></li>
+                <li class="nav-item"><a class="page-scroll" href="../trends.html">Mercado 📈</a></li>
+                <li class="nav-item active"><a class="page-scroll" href="./sip.html" id="active-page">Ferramentas 🔧</a></li>
+                <li class="nav-item"><a class="page-scroll" href="./processo.html">Processo ML 🤖</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO BANNER (original inalterado) -->
+  <div id="home" class="header-hero bg_cover" style="background-image: url(../assets/images/banner-bg.svg)">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="header-hero-content text-center">
+            <h3 class="header-sub-title wow fadeInUp" data-wow-duration="1.3s" data-wow-delay="0.2s">
+              Habita <span style="color:#f76b45; font-weight:bold;">AI</span>
+            </h3>
+            <h2 class="header-title wow fadeInUp" data-wow-duration="1.3s" data-wow-delay="0.5s">
+              "A melhor escolha para quem vê o amanhã"
+            </h2>
+            <p class="text wow fadeInUp" data-wow-duration="1.3s" data-wow-delay="0.8s">
+              Bem vindo a sua plataforma de previsão de imóveis, aqui será possível visualizar o valor justo do seu imóvel. Venha conosco e faça parte dessa também!
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="header-hero-image text-center wow fadeIn" data-wow-duration="1.3s" data-wow-delay="1.4s">
+            <img src="../assets/images/web-scrapping.gif" alt="hero" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="particles-1" class="particles"></div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     CALCULATOR SECTION — REDESIGNED
+══════════════════════════════════════════ -->
+<section class="calc-section">
+  <div class="calc-wrap">
+
+    <!-- Hero header -->
+    <div class="calc-hero">
+      <div class="calc-badge">🤖 Modelo ML Ativo</div>
+      <h1>Previsão de <span>Preço</span><br>do Imóvel</h1>
+      <p>Informe as características do imóvel e nossa IA estima o valor de mercado com base em dados históricos reais.</p>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <span class="stat-val">82%</span>
+        <span class="stat-lbl">Acurácia</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">13k+</span>
+        <span class="stat-lbl">Imóveis treinados</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">245+</span>
+        <span class="stat-lbl">Bairros</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">5-fold</span>
+        <span class="stat-lbl">Cross-validation</span>
+      </div>
+    </div>
+
+    <!-- Card principal -->
+    <div class="calc-card">
+
+      <form id="prediction-form" onsubmit="return false;">
+
+        <!-- Grid de inputs -->
+        <div class="calc-grid">
+
+          <!-- Área -->
+          <div class="calc-field">
+            <label>
+              <span class="lbl-icon">📐</span>
+              Área (m²)
+            </label>
+            <input
+              class="calc-input"
+              id="area"
+              type="number"
+              placeholder="Ex: 111"
+              min="1"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <!-- Quartos -->
+          <div class="calc-field">
+            <label>
+              <span class="lbl-icon">🛏️</span>
+              Quartos (BHK)
+            </label>
+            <input
+              class="calc-input"
+              id="rooms"
+              type="number"
+              placeholder="Ex: 2"
+              min="1"
+              max="5"
+              required
+            />
+          </div>
+
+          <!-- Banheiros -->
+          <div class="calc-field">
+            <label>
+              <span class="lbl-icon">🚿</span>
+              Banheiros
+            </label>
+            <input
+              class="calc-input"
+              id="bathrooms"
+              type="number"
+              placeholder="Ex: 2"
+              min="1"
+              max="5"
+              required
+            />
+          </div>
+
+          <!-- Localização -->
+          <div class="calc-field">
+            <label>
+              <span class="lbl-icon">📍</span>
+              Localização
+            </label>
+            <select class="calc-select" id="location" required>
+              <option value="">Carregando localizações...</option>
+            </select>
+          </div>
+
+        </div><!-- /calc-grid -->
+
+        <div class="calc-divider"></div>
+
+        <!-- Botão -->
+        <div class="calc-btn-wrap">
+          <button
+            type="button"
+            onclick="handlePredict()"
+            id="btn-predict"
+            class="calc-btn"
+          >
+            <div class="btn-spinner">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="btn-text">💰 Calcular Preço Estimado</span>
+          </button>
+        </div>
+
+        <!-- Resultado -->
+        <div id="response"></div>
+
+      </form>
+
+      <!-- Info box -->
+      <div class="info-box">
+        <strong style="color:#e0e0f0">ℹ️ Sobre o modelo:</strong>
+        Treinado com dados históricos de Bangalore, Índia (2017–2019).
+        <a href="./processo.html">Saiba mais sobre nosso processo ML →</a>
+      </div>
+
+    </div><!-- /calc-card -->
+  </div><!-- /calc-wrap -->
+</section>
+
+<!-- FOOTER (original inalterado) -->
+<footer id="footer" class="footer-area pt-120">
+  <div class="container">
+    <div class="footer-widget pb-100">
+      <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-8">
+          <div class="footer-about mt-50 wow fadeIn" data-wow-duration="1s" data-wow-delay="0.2s">
+            <p class="text">
+              <strong>Habita AI</strong> é uma plataforma de previsão inteligente de preços de imóveis desenvolvida por <strong>Allefy Rafael</strong>. Utilizamos modelos de machine learning treinados em datasets de preços de imóveis para fornecer estimativas precisas.
+            </p>
+          </div>
+        </div>
+        <div class="col-lg-5 col-md-7 col-sm-7">
+          <div class="footer-link d-flex mt-50 justify-content-md-between">
+            <div class="link-wrapper wow fadeIn" data-wow-duration="1s" data-wow-delay="0.4s">
+              <p style="color:#f76b45"><strong>Stack Tecnológico</strong></p>
+              <ul style="list-style:none; padding:0;">
+                <li>🎨 Frontend: HTML5, CSS3, Bootstrap</li>
+                <li>⚙️ Backend: Flask (Python)</li>
+                <li>🤖 ML: Scikit-learn (Linear Regression)</li>
+                <li>📊 Dataset: Bangalore House Prices</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-5 col-sm-5">
+          <div class="footer-contact mt-50 wow fadeIn" data-wow-duration="1s" data-wow-delay="0.8s">
+            <div class="footer-title"><h4 class="title">Contato</h4></div>
+            <ul class="contact">
+              <li>✉️ <a href="mailto:allefy.data@gmail.com" style="color:#f76b45; text-decoration:none;">allefy.data@gmail.com</a></li>
+              <li>🐙 <a href="https://github.com/allefyrafael" target="_blank" style="color:#f76b45; text-decoration:none;">github.com/allefyrafael</a></li>
+              <li>📍 Brasília, Brasil</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="copyright d-sm-flex justify-content-between">
+            <div class="copyright-content">
+              <p class="text">
+                © <span id="copyright-year"></span> Allefy Rafael. Todos os direitos reservados. |
+                <a href="https://github.com/allefyrafael/HabitaAI" target="_blank" style="color:#f76b45;">Ver no GitHub</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="particles-2"></div>
+</footer>
+
+<a href="#" class="back-to-top"><i class="lni-chevron-up"></i></a>
+
+<!-- ── SCRIPTS originais ── -->
+<!-- ── SCRIPTS essenciais ── -->
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<script src="../assets/js/vendor/jquery-1.12.4.min.js"></script>
+<script src="../assets/js/vendor/modernizr-3.7.1.min.js"></script>
+<script src="../assets/js/popper.min.js"></script>
+<script src="../assets/js/bootstrap.min.js"></script>
+<script src="../assets/js/slick.min.js"></script>
+<script src="../assets/js/jquery.magnific-popup.min.js"></script>
+<script src="../assets/js/jquery.easing.min.js"></script>
+<script src="../assets/js/wow.min.js"></script>
+<script src="../assets/js/particles.min.js"></script>
+<script src="../assets/js/scrolling-nav.js"></script>
+<script type="text/javascript" src="habitaai-model.js"></script>
+<script type="text/javascript" src="sipcalculatorJs.js?v=20261130-mobile"></script>
+
+<!-- ── MODAL SCRIPTS originais ── -->
+<script>
+  var loginModal    = document.getElementById('myModal');
+  var registerModal = document.getElementById('registerModal');
+  var loginBtn      = document.getElementById('loginBtn');
+  var registerLink  = document.getElementById('registerLink');
+  var loginLink     = document.getElementById('loginLink');
+  var closeBtns     = document.getElementsByClassName('close');
+
+  if (registerLink) registerLink.onclick = function(e) {
+    e.preventDefault(); loginModal.style.display='none'; registerModal.style.display='block';
+  }
+  if (loginLink) loginLink.onclick = function(e) {
+    e.preventDefault(); registerModal.style.display='none'; loginModal.style.display='block';
+  }
+  for (var i=0; i<closeBtns.length; i++) {
+    closeBtns[i].onclick = function() {
+      loginModal.style.display='none'; registerModal.style.display='none';
+    }
+  }
+  window.onclick = function(e) {
+    if (e.target==loginModal) loginModal.style.display='none';
+    if (e.target==registerModal) registerModal.style.display='none';
+  }
+
+  document.getElementById('copyright-year').textContent = new Date().getFullYear();
+</script>
+
+<!-- ── UI HELPERS para o novo design ── -->
+<script>
+  /* Aplica estado de loading no botão */
+  function setBtnLoading(on) {
+    var btn = document.getElementById('btn-predict');
+    if (on) btn.classList.add('loading');
+    else    btn.classList.remove('loading');
+    btn.disabled = on;
+  }
+
+  /* Renderiza o resultado com o novo layout */
+  function renderResult(data) {
+    var el = document.getElementById('response');
+
+    if (data && data.estimated_price !== undefined) {
+      var price    = parseFloat(data.estimated_price).toFixed(2);
+      var areaInSqft = document.getElementById('area').value;
+      var areaInM2 = (parseFloat(areaInSqft) / 10.764).toFixed(2);
+      var rooms    = document.getElementById('rooms').value;
+      var baths    = document.getElementById('bathrooms').value;
+      var locEl    = document.getElementById('location');
+      var locName  = locEl.options[locEl.selectedIndex] ? locEl.options[locEl.selectedIndex].text : '—';
+
+      el.innerHTML =
+        '<div class="result-panel">' +
+          '<div class="result-label">Estimativa gerada pelo modelo</div>' +
+          '<div class="result-price">₹ <span>' + price + '</span> Lakhs</div>' +
+          '<p class="result-sub">≈ R$ ' + (price * 6.5).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' (conversão aproximada)</p>' +
+          '<div class="result-meta">' +
+            '<span class="result-tag">📐 ' + areaInM2 + ' m²</span>' +
+            '<span class="result-tag">🛏️ ' + rooms + ' quartos</span>' +
+            '<span class="result-tag">🚿 ' + baths + ' banheiros</span>' +
+            '<span class="result-tag">📍 ' + locName + '</span>' +
+          '</div>' +
+        '</div>';
+
+    } else if (data && data.error) {
+      el.innerHTML =
+        '<div class="result-error">' +
+          '<span class="err-icon">⚠️</span>' +
+          '<p><strong>Erro na previsão:</strong> ' + data.error + '</p>' +
+        '</div>';
+    } else {
+      el.innerHTML =
+        '<div class="result-error">' +
+          '<span class="err-icon">❌</span>' +
+          '<p>Não foi possível obter uma estimativa. Verifique os dados e tente novamente.</p>' +
+        '</div>';
+    }
+  }
+
+  /* Intercepta handlePredict do sipcalculatorJs.js para controlar o loading */
+  var _origHandlePredict = window.handlePredict;
+  window.handlePredict = function() {
+    setBtnLoading(true);
+    document.getElementById('response').innerHTML = '';
+
+    /* A conversão de m² para pés² acontece uma vez só, em handlePredict. Antes este trecho
+       também convertia o campo, e o modelo recebia a área multiplicada por 10,764 duas vezes. */
+
+    /* Aguarda o script original terminar via polling no #response */
+    var check = setInterval(function() {
+      if (document.getElementById('response').innerHTML.trim() !== '') {
+        clearInterval(check);
+        setBtnLoading(false);
+      }
+    }, 200);
+
+    /* Timeout de segurança */
+    setTimeout(function() { 
+      clearInterval(check); 
+      setBtnLoading(false); 
+    }, 15000);
+
+    if (typeof _origHandlePredict === 'function') {
+      _origHandlePredict();
+    }
+  };
+</script>
+
+</body>
+</html>
