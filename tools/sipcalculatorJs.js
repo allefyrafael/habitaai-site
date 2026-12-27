@@ -10,19 +10,14 @@ const RUPEES_TO_BRL_RATE = 0.06; // Conversão INR → BRL (taxa aproximada, fix
 // O dataset de Bangalore registra o preço em lakhs: 1 lakh = 100.000 rúpias.
 const RUPEES_PER_LAKH = 100000;
 
-let modelPromise = null;
-
-// Baixa o modelo uma vez (≈9 KB) e reutiliza nas previsões seguintes.
-function loadModel() {
-  if (!modelPromise) {
-    modelPromise = fetch(MODEL_URL, { headers: { 'Accept': 'application/json' } }).then(response => {
-      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
-      return response.json();
-    });
-    modelPromise.catch(() => { modelPromise = null; });
-  }
-  return modelPromise;
-}
+// O botão só aceita previsões depois de carregar o modelo e as opções.
+let model = null;
+let toastTimer;
+const form = document.getElementById('prediction-form');
+const predictButton = document.getElementById('btn-predict');
+const buttonText = predictButton.querySelector('.btn-text');
+const calculateLabel = buttonText.textContent;
+const locationSelect = document.getElementById('location');
 
 // Classificação de preços
 const priceClassification = {
@@ -60,67 +55,99 @@ function showToast(message, type = 'success', duration = 3000) {
   
   toast.style.background = colors[type] || colors.success;
   
-  setTimeout(() => {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
     toast.style.display = 'none';
   }, duration);
 }
 
-function disableButton(disabled = true) {
-  const btn = document.getElementById('btn-predict');
-  btn.disabled = disabled;
-  if (disabled) {
-    btn.innerHTML = '⏳ Calculando...';
-  } else {
-    btn.innerHTML = '💰 Calcular Preço';
+function setPredicting(busy) {
+  predictButton.disabled = busy;
+  predictButton.classList.toggle('loading', busy);
+  predictButton.setAttribute('aria-busy', String(busy));
+}
+
+const validationMessages = {
+  area: 'Insira uma área válida de pelo menos 1 m², com até duas casas decimais.',
+  rooms: 'Informe o número de quartos entre 1 e 5, sem casas decimais.',
+  bathrooms: 'Informe o número de banheiros entre 1 e 5, sem casas decimais.',
+  location: 'Selecione uma localização.',
+};
+
+function validateFields() {
+  let firstInvalid;
+  for (const [id, message] of Object.entries(validationMessages)) {
+    const field = document.getElementById(id);
+    const valid = field.validity.valid;
+    document.getElementById(id + '-error').textContent = valid ? '' : message;
+    if (valid) {
+      field.removeAttribute('aria-invalid');
+    } else {
+      field.setAttribute('aria-invalid', 'true');
+      firstInvalid ??= field;
+    }
   }
+  if (!firstInvalid) return true;
+  document.getElementById('toast').style.display = 'none';
+  firstInvalid.focus();
+  return false;
 }
 
-function showLoading() {
-  const responseDiv = document.getElementById("response");
-  responseDiv.innerHTML = `
-    <div style="text-align: center; padding: 40px;">
-      <div class="spinner"></div>
-      <p style="color: #999; margin-top: 15px;">Analisando dados...</p>
-    </div>
-  `;
-}
+form.addEventListener('input', ({ target }) => {
+  if (!Object.hasOwn(validationMessages, target.id)) return;
+  if (target.validity.valid) {
+    target.removeAttribute('aria-invalid');
+    document.getElementById(target.id + '-error').textContent = '';
+  }
+  document.getElementById('response').replaceChildren();
+  document.getElementById('toast').style.display = 'none';
+});
 
-// Carregar lista de localizações ao iniciar página
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (predictButton.disabled) return;
+  if (!model) {
+    loadLocations();
+    return;
+  }
+  handlePredict();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('🟢 DOMContentLoaded - Iniciando carregamento de localizações');
-  // Deixa o formulário disponível enquanto chegam as localizações.
   document.querySelector('.preloader')?.remove();
-  document.getElementById('btn-predict').disabled = true;
   loadLocations();
 });
 
 async function loadLocations() {
+  predictButton.disabled = true;
+  locationSelect.disabled = true;
+  buttonText.textContent = 'Carregando localizações…';
+  locationSelect.replaceChildren(new Option('Carregando localizações...', ''));
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 12000);
   try {
-    const model = await loadModel();
-    const data = { locations: HabitaAIModel.locationNames(model) };
-    console.log('✅ Dados recebidos:', data.locations?.length, 'localizações');
-    
-    const locationSelect = document.getElementById("location");
-    
-    if (data.locations && Array.isArray(data.locations)) {
-      locationSelect.innerHTML = '<option value="">Selecionar localização...</option>';
-      data.locations.forEach(location => {
-        const option = document.createElement("option");
-        option.value = location;
-        option.textContent = location.charAt(0).toUpperCase() + location.slice(1);
-        locationSelect.appendChild(option);
-      });
-      console.log('✅ Dropdown preenchido com sucesso');
-      showToast(`✓ ${data.locations.length} localizações carregadas`, 'success', 2000);
-      
-      document.getElementById('btn-predict').disabled = false;
+    const response = await fetch(MODEL_URL, { headers: { Accept: 'application/json' }, signal: controller.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    const locations = HabitaAIModel.locationNames(data);
+    if (!locations.length || data.coefficients?.length !== data.data_columns.length) {
+      throw new Error('Modelo incompleto');
     }
-  } catch (error) {
-    console.error('❌ Erro ao carregar localizações:', error.name, error.message);
-    const locationSelect = document.getElementById("location");
-    
-    locationSelect.innerHTML = '<option value="">Erro ao carregar o modelo</option>';
-    showToast('❌ Não foi possível carregar o modelo. Recarregue a página.', 'error', 5000);
+    locationSelect.replaceChildren(new Option('Selecionar localização...', ''));
+    for (const location of locations) {
+      locationSelect.add(new Option(location.charAt(0).toUpperCase() + location.slice(1), location));
+    }
+    model = data;
+    locationSelect.disabled = false;
+    buttonText.textContent = calculateLabel;
+    document.getElementById('toast').style.display = 'none';
+  } catch {
+    locationSelect.replaceChildren(new Option('Localizações indisponíveis', ''));
+    buttonText.textContent = 'Tentar novamente';
+    showToast('Não foi possível carregar as localizações. Tente novamente.', 'error', 5000);
+  } finally {
+    clearTimeout(deadline);
+    predictButton.disabled = false;
   }
 }
 
@@ -159,58 +186,25 @@ function classifyPrice(priceRange, actualPrice) {
 
 // ===== Função Principal de Previsão =====
 
-handlePredict = async () => {
-  const responseDiv = document.getElementById("response");
-  const areaInSquareMeters = document.getElementById("area").value;
-  const roomsNumber = document.getElementById("rooms").value;
-  const bathroomsNumber = document.getElementById("bathrooms").value;
-  const location = document.getElementById("location").value;
+function handlePredict() {
+  const responseDiv = document.getElementById('response');
+  responseDiv.replaceChildren();
+  if (!validateFields()) return;
 
-  // Validação robusta
-  if (!areaInSquareMeters || areaInSquareMeters <= 0) {
-    showToast('⚠️ Insira uma área válida', 'warning');
-    document.getElementById("area").focus();
-    return;
-  }
-  
-  if (!location) {
-    showToast('⚠️ Selecione uma localização', 'warning');
-    document.getElementById("location").focus();
-    return;
-  }
-  
-  if (!roomsNumber || roomsNumber < 1 || roomsNumber > 5) {
-    showToast('⚠️ Número de quartos deve estar entre 1 e 5', 'warning');
-    return;
-  }
-  
-  if (!bathroomsNumber || bathroomsNumber < 1 || bathroomsNumber > 5) {
-    showToast('⚠️ Número de banheiros deve estar entre 1 e 5', 'warning');
-    return;
-  }
-
-  disableButton(true);
-  showLoading();
-
+  // A previsão é local. A validação nunca aciona o indicador de cálculo.
   try {
-    const areaInSqft = convertMetersToSquareFeet(areaInSquareMeters);
-    
-    const model = await loadModel();
-    const result = {
-      estimated_price: HabitaAIModel.estimatePrice(
-        model, location, areaInSqft, parseInt(roomsNumber, 10), parseInt(bathroomsNumber, 10)
-      )
-    };
-
-    if (!result.estimated_price) {
-      throw new Error("Preço estimado não foi retornado");
-    }
-
-    const estimatedPriceLakhs = parseFloat(result.estimated_price);
+    setPredicting(true);
+    const areaInSqft = convertMetersToSquareFeet(document.getElementById('area').valueAsNumber);
+    const roomsNumber = document.getElementById('rooms').valueAsNumber;
+    const bathroomsNumber = document.getElementById('bathrooms').valueAsNumber;
+    const location = locationSelect.value;
+    const estimatedPriceLakhs = HabitaAIModel.estimatePrice(
+      model, location, areaInSqft, roomsNumber, bathroomsNumber
+    );
     const estimatedPriceBRL = convertLakhsToBRL(estimatedPriceLakhs);
     
     // Validação do preço
-    if (isNaN(estimatedPriceBRL) || estimatedPriceBRL <= 0) {
+    if (!Number.isFinite(estimatedPriceBRL) || estimatedPriceBRL <= 0) {
       throw new Error("Preço inválido calculado pelo modelo");
     }
 
@@ -232,7 +226,7 @@ handlePredict = async () => {
       ">
         <div style="text-align: center;">
           <p style="color: #999; font-size: 0.9em; margin: 0 0 15px 0;">
-            Previsão para ${location}
+            Previsão para <span class="prediction-location"></span>
           </p>
           
           <h2 class="prediction-price" style="
@@ -276,39 +270,17 @@ handlePredict = async () => {
       </div>
     `;
 
+    responseDiv.querySelector('.prediction-location').textContent = location;
     showToast(`✓ Previsão calculada: ${formattedPrice}`, 'success');
-
-  } catch (error) {
-    console.error("Erro na previsão:", error);
-    
-    let errorMessage = '❌ Erro desconhecido';
-    
-    if (error.message.includes('HTTP') || error.message.includes('Failed to fetch')) {
-      errorMessage = '❌ Não foi possível carregar o modelo. Recarregue a página.';
-    } else {
-      errorMessage = `❌ ${error.message}`;
-    }
-
-    responseDiv.innerHTML = `
-      <div style="
-        background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
-        border-left: 4px solid #e74c3c;
-        padding: 20px;
-        border-radius: 8px;
-        text-align: center;
-      ">
-        <p style="color: #e74c3c; font-size: 1.1em; margin: 0 0 10px 0;">
-          ${errorMessage}
-        </p>
-      </div>
-    `;
-
-    showToast(errorMessage, 'error', 5000);
-
+  } catch {
+    const message = 'Não foi possível calcular o preço. Confira os dados e tente novamente.';
+    responseDiv.innerHTML = '<div class="result-error"><p></p></div>';
+    responseDiv.querySelector('p').textContent = message;
+    showToast(message, 'error', 5000);
   } finally {
-    disableButton(false);
+    setPredicting(false);
   }
-};
+}
 
 currencyChange = () => {
   let selectedValue = currency.value;

@@ -39,6 +39,8 @@
     /* ── TOAST ── */
     #toast {
       position: fixed; top: 24px; right: 24px;
+      max-width: calc(100vw - 48px);
+      pointer-events: none;
       background: #1abc9c; color: white;
       padding: 14px 22px; border-radius: 10px;
       border-left: 4px solid #0fa884;
@@ -185,6 +187,11 @@
     .calc-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
     .calc-input::placeholder { color: #444460; }
+
+    .calc-field .calc-input[aria-invalid="true"],
+    .calc-field .calc-select[aria-invalid="true"] { border-color: #ff936c; }
+    .field-error { color: #ffad90; font-size: .875rem; line-height: 1.4; }
+    .field-error:empty { display: none; }
 
     .calc-input:focus {
       border-color: rgba(247,107,69,.6);
@@ -430,7 +437,7 @@
 <body>
 
 <div id="progressBar"></div>
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
   window.onscroll = function () {
@@ -555,71 +562,78 @@
     <!-- Card principal -->
     <div class="calc-card">
 
-      <form id="prediction-form" onsubmit="return false;">
+      <form id="prediction-form" novalidate>
 
         <!-- Grid de inputs -->
         <div class="calc-grid">
 
           <!-- Área -->
           <div class="calc-field">
-            <label>
+            <label for="area">
               <span class="lbl-icon">📐</span>
               Área (m²)
             </label>
             <input
               class="calc-input"
               id="area"
+              aria-describedby="area-error"
               type="number"
               placeholder="Ex: 111"
               min="1"
               step="0.01"
               required
             />
+            <small class="field-error" id="area-error"></small>
           </div>
 
           <!-- Quartos -->
           <div class="calc-field">
-            <label>
+            <label for="rooms">
               <span class="lbl-icon">🛏️</span>
               Quartos (BHK)
             </label>
             <input
               class="calc-input"
               id="rooms"
+              aria-describedby="rooms-error"
               type="number"
               placeholder="Ex: 2"
               min="1"
               max="5"
               required
             />
+            <small class="field-error" id="rooms-error"></small>
           </div>
 
           <!-- Banheiros -->
           <div class="calc-field">
-            <label>
+            <label for="bathrooms">
               <span class="lbl-icon">🚿</span>
               Banheiros
             </label>
             <input
               class="calc-input"
               id="bathrooms"
+              aria-describedby="bathrooms-error"
               type="number"
               placeholder="Ex: 2"
               min="1"
               max="5"
               required
             />
+            <small class="field-error" id="bathrooms-error"></small>
           </div>
 
           <!-- Localização -->
           <div class="calc-field">
-            <label>
+            <label for="location">
               <span class="lbl-icon">📍</span>
               Localização
             </label>
-            <select class="calc-select" id="location" required>
+            <select class="calc-select" id="location" aria-describedby="location-error" required>
               <option value="">Carregando localizações...</option>
             </select>
+            <small class="field-error" id="location-error"></small>
           </div>
 
         </div><!-- /calc-grid -->
@@ -629,12 +643,12 @@
         <!-- Botão -->
         <div class="calc-btn-wrap">
           <button
-            type="button"
-            onclick="handlePredict()"
+            type="submit"
+            disabled
             id="btn-predict"
             class="calc-btn"
           >
-            <div class="btn-spinner">
+            <div class="btn-spinner" aria-hidden="true">
               <span></span><span></span><span></span>
             </div>
             <span class="btn-text">💰 Calcular Preço Estimado</span>
@@ -642,7 +656,7 @@
         </div>
 
         <!-- Resultado -->
-        <div id="response"></div>
+        <div id="response" aria-live="polite"></div>
 
       </form>
 
@@ -727,7 +741,7 @@
 <script src="../assets/js/particles.min.js"></script>
 <script src="../assets/js/scrolling-nav.js"></script>
 <script type="text/javascript" src="habitaai-model.js"></script>
-<script type="text/javascript" src="sipcalculatorJs.js?v=dom-ready"></script>
+<script type="text/javascript" src="sipcalculatorJs.js?v=validacao-2"></script>
 
 <!-- ── MODAL SCRIPTS originais ── -->
 <script>
@@ -755,86 +769,6 @@
   }
 
   document.getElementById('copyright-year').textContent = new Date().getFullYear();
-</script>
-
-<!-- ── UI HELPERS para o novo design ── -->
-<script>
-  /* Aplica estado de loading no botão */
-  function setBtnLoading(on) {
-    var btn = document.getElementById('btn-predict');
-    if (on) btn.classList.add('loading');
-    else    btn.classList.remove('loading');
-    btn.disabled = on;
-  }
-
-  /* Renderiza o resultado com o novo layout */
-  function renderResult(data) {
-    var el = document.getElementById('response');
-
-    if (data && data.estimated_price !== undefined) {
-      var price    = parseFloat(data.estimated_price).toFixed(2);
-      var areaInSqft = document.getElementById('area').value;
-      var areaInM2 = (parseFloat(areaInSqft) / 10.764).toFixed(2);
-      var rooms    = document.getElementById('rooms').value;
-      var baths    = document.getElementById('bathrooms').value;
-      var locEl    = document.getElementById('location');
-      var locName  = locEl.options[locEl.selectedIndex] ? locEl.options[locEl.selectedIndex].text : '—';
-
-      el.innerHTML =
-        '<div class="result-panel">' +
-          '<div class="result-label">Estimativa gerada pelo modelo</div>' +
-          '<div class="result-price">₹ <span>' + price + '</span> Lakhs</div>' +
-          '<p class="result-sub">≈ R$ ' + (price * 6.5).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' (conversão aproximada)</p>' +
-          '<div class="result-meta">' +
-            '<span class="result-tag">📐 ' + areaInM2 + ' m²</span>' +
-            '<span class="result-tag">🛏️ ' + rooms + ' quartos</span>' +
-            '<span class="result-tag">🚿 ' + baths + ' banheiros</span>' +
-            '<span class="result-tag">📍 ' + locName + '</span>' +
-          '</div>' +
-        '</div>';
-
-    } else if (data && data.error) {
-      el.innerHTML =
-        '<div class="result-error">' +
-          '<span class="err-icon">⚠️</span>' +
-          '<p><strong>Erro na previsão:</strong> ' + data.error + '</p>' +
-        '</div>';
-    } else {
-      el.innerHTML =
-        '<div class="result-error">' +
-          '<span class="err-icon">❌</span>' +
-          '<p>Não foi possível obter uma estimativa. Verifique os dados e tente novamente.</p>' +
-        '</div>';
-    }
-  }
-
-  /* Intercepta handlePredict do sipcalculatorJs.js para controlar o loading */
-  var _origHandlePredict = window.handlePredict;
-  window.handlePredict = function() {
-    setBtnLoading(true);
-    document.getElementById('response').innerHTML = '';
-
-    /* A conversão de m² para pés² acontece uma vez só, em handlePredict. Antes este trecho
-       também convertia o campo, e o modelo recebia a área multiplicada por 10,764 duas vezes. */
-
-    /* Aguarda o script original terminar via polling no #response */
-    var check = setInterval(function() {
-      if (document.getElementById('response').innerHTML.trim() !== '') {
-        clearInterval(check);
-        setBtnLoading(false);
-      }
-    }, 200);
-
-    /* Timeout de segurança */
-    setTimeout(function() { 
-      clearInterval(check); 
-      setBtnLoading(false); 
-    }, 15000);
-
-    if (typeof _origHandlePredict === 'function') {
-      _origHandlePredict();
-    }
-  };
 </script>
 
 </body>
